@@ -12,7 +12,7 @@ export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') 
     });
   }
 
-  async validate(payload: { sub: number; email: string }) {
-    return { sub: payload.sub, email: payload.email };
+  async validate(payload: { sub: number; email: string; role?: string }) {
+    return { id: payload.sub, email: payload.email, role: payload.role };
   }
 }

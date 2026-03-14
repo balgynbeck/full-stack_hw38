@@ -20,6 +20,21 @@ export class UsersService {
     return this.prisma.user.findMany({ include: { tasks: true } });
   }
 
+  async getMe(id: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        tasks: true,
+      },
+    });
+    if (!user) throw new NotFoundException(`User #${id} not found`);
+    return user;
+  }
+
   async findOne(id: number) {
     const user = await this.prisma.user.findUnique({
       where: { id },

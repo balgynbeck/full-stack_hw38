@@ -1,16 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TaskStatus } from '../generated/prisma/enums';
+import { Role } from '../auth/enums/role.enum';
 
 @Injectable()
 export class TasksService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(createTaskDto: CreateTaskDto) {
+  create(createTaskDto: CreateTaskDto, userId: number) {
     return this.prisma.task.create({
-      data: createTaskDto,
+      data: { ...createTaskDto, userId },
       include: { board: true, user: true },
     });
   }
@@ -31,8 +32,11 @@ export class TasksService {
     return task;
   }
 
-  async update(id: number, updateTaskDto: UpdateTaskDto) {
-    await this.findOne(id);
+  async update(id: number, updateTaskDto: UpdateTaskDto, userId: number, userRole: string) {
+    const task = await this.findOne(id);
+    if (task.userId !== userId && userRole !== Role.ADMIN) {
+      throw new ForbiddenException('You can only update your own tasks');
+    }
     return this.prisma.task.update({
       where: { id },
       data: updateTaskDto,
@@ -40,8 +44,11 @@ export class TasksService {
     });
   }
 
-  async remove(id: number) {
-    await this.findOne(id);
+  async remove(id: number, userId: number, userRole: string) {
+    const task = await this.findOne(id);
+    if (task.userId !== userId && userRole !== Role.ADMIN) {
+      throw new ForbiddenException('You can only delete your own tasks');
+    }
     return this.prisma.task.delete({ where: { id } });
   }
 }

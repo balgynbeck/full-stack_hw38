@@ -5,12 +5,14 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtAccessGuard } from './guards/jwt-access.guard';
+import { Public } from './decorators/public.decorator';
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post('register')
   @ApiOperation({ summary: 'Register a new user' })
   async register(
@@ -20,6 +22,7 @@ export class AuthController {
     return this.authService.register(dto, res);
   }
 
+  @Public()
   @Post('login')
   @ApiOperation({ summary: 'Login with email and password' })
   async login(
@@ -29,6 +32,7 @@ export class AuthController {
     return this.authService.login(dto, res);
   }
 
+  @Public()
   @Post('refresh')
   @ApiCookieAuth('refreshToken')
   @ApiOperation({ summary: 'Refresh access token using refresh token cookie' })

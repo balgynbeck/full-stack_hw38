@@ -1,9 +1,11 @@
 import { Controller, Get, Post, Body, Param, Delete } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiParam, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { Authorized } from '../auth/decorators/authorized.decorator';
 
 @ApiTags('Users')
+@ApiBearerAuth()
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
@@ -20,6 +22,13 @@ export class UsersController {
   @ApiResponse({ status: 200, description: 'Список пользователей' })
   findAll() {
     return this.usersService.findAll();
+  }
+
+  @Get('me')
+  @ApiOperation({ summary: 'Получить профиль текущего пользователя с задачами' })
+  @ApiResponse({ status: 200, description: 'Профиль текущего пользователя' })
+  getMe(@Authorized('id') userId: number) {
+    return this.usersService.getMe(userId);
   }
 
   @Get(':id')

@@ -53,6 +53,7 @@ export class AuthService {
   async login(dto: LoginDto, res: Response) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
+      select: { id: true, email: true, password: true, role: true },
     });
 
     if (!user) {
@@ -64,7 +65,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const tokens = this.generateTokens({ sub: user.id, email: user.email });
+    const tokens = this.generateTokens({ sub: user.id, email: user.email, role: user.role });
     this.setRefreshCookie(res, tokens.refreshToken);
 
     return { accessToken: tokens.accessToken };

@@ -21,8 +21,4 @@ export class CreateTaskDto {
   @ApiProperty({ example: 1, description: 'ID of the board this task belongs to' })
   @IsInt()
   boardId: number;
-
-  @ApiProperty({ example: 1, description: 'ID of the user assigned to this task' })
-  @IsInt()
-  userId: number;
 }
